@@ -1,6 +1,7 @@
 use std::{collections::BTreeMap, sync::Arc, time::Duration};
 
 use jiff::Timestamp;
+use reqwest::header;
 use serde::Deserialize;
 use tokio::{join, sync::watch};
 use tracing::{Instrument, error, info, info_span, warn};
@@ -11,7 +12,6 @@ use wynnmap_types::{
 };
 
 use crate::{
-    config::Config,
     etag::sha224_etag_json,
     readywatch::ReadyState,
     state::{GuildList, GuildState, LeaderboardState},
@@ -28,13 +28,11 @@ pub struct LeaderboardTracker {
 }
 
 impl LeaderboardTracker {
-    pub fn with_config(config: &Config, guild_state: &Arc<GuildState>) -> Self {
-        let client = util::reqwest_client_from_conf(config);
-
+    pub fn with_client(http_client: &reqwest::Client, guild_state: &Arc<GuildState>) -> Self {
         let (ready_tx, ready_rx) = watch::channel(ReadyState::Waiting);
 
         Self {
-            client,
+            client: http_client.clone(),
             guilds_state: guild_state.clone(),
 
             ready: ready_tx,
@@ -91,6 +89,7 @@ impl LeaderboardTracker {
             let res = self
                 .client
                 .get("https://api.wynncraft.com/v3/guild/seasons")
+                .header(header::ACCEPT, "application/json")
                 .send()
                 .await?;
 
@@ -182,6 +181,7 @@ impl LeaderboardTracker {
             .get(format!(
                 "https://api.wynncraft.com/v3/leaderboards/guildSeason{season}"
             ))
+            .header(header::ACCEPT, "application/json")
             .send()
             .await?;
 

@@ -1,5 +1,6 @@
 use std::{collections::HashMap, sync::Arc, time::Duration};
 
+use reqwest::header;
 use serde::Deserialize;
 use tokio::{sync::watch, try_join};
 use tracing::{Instrument, error, info_span};
@@ -7,7 +8,6 @@ use uuid::Uuid;
 use wynnmap_types::guild::Guild;
 
 use crate::{
-    config::Config,
     readywatch::ReadyState,
     state::GuildState,
     trackers::util::{self, ResponseExt},
@@ -22,13 +22,11 @@ pub struct GuildTracker {
 }
 
 impl GuildTracker {
-    pub fn with_config(config: &Config) -> Self {
-        let client = util::reqwest_client_from_conf(config);
-
+    pub fn with_client(http_client: &reqwest::Client) -> Self {
         let (ready_tx, ready_rx) = watch::channel(ReadyState::Loading);
 
         Self {
-            client,
+            client: http_client.clone(),
 
             ready: ready_tx,
 
@@ -76,6 +74,7 @@ impl GuildTracker {
                         let res = self
                             .client
                             .get("https://api.wynncraft.com/v3/guild/list/guild")
+                            .header(header::ACCEPT, "application/json")
                             .send()
                             .await?;
 
@@ -85,6 +84,7 @@ impl GuildTracker {
                         let res = self
                             .client
                             .get("https://athena.wynntils.com/cache/get/guildList")
+                            .header(header::ACCEPT, "application/json")
                             .send()
                             .await?;
 

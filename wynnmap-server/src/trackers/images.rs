@@ -23,7 +23,7 @@ use crate::{
 };
 
 pub struct ImageTracker {
-    client: Arc<reqwest::Client>,
+    client: reqwest::Client,
     base_url: Arc<str>,
 
     ready: watch::Sender<ReadyState>,
@@ -35,9 +35,7 @@ pub struct ImageTracker {
 }
 
 impl ImageTracker {
-    pub fn with_config(config: &Config) -> Self {
-        let client = Arc::new(util::reqwest_client_from_conf(config));
-
+    pub fn with_config(config: &Config, http_client: &reqwest::Client) -> Self {
         let (ready_tx, ready_rx) = watch::channel(ReadyState::Loading);
 
         Self {
@@ -51,7 +49,7 @@ impl ImageTracker {
                 map_cache: Default::default(),
             }),
 
-            client,
+            client: http_client.clone(),
             base_url: config.server.base_url.clone(),
 
             ready: ready_tx,
@@ -193,7 +191,7 @@ impl ImageTracker {
 }
 
 struct ImageTask {
-    client: Arc<reqwest::Client>,
+    client: reqwest::Client,
     use_webp: bool,
 
     tile: WynntilsMapTile,

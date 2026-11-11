@@ -44,12 +44,14 @@ async fn main() {
         info!("Otel not configured. Using only fmt logging.");
     }
 
-    let img_state = ImageTracker::with_config(&config).run();
-    let guild_state = GuildTracker::with_config(&config).run();
-    let terr_state = TerritoryTracker::with_config(&config, &guild_state).run();
-    let lb_state = LeaderboardTracker::with_config(&config, &guild_state).run();
-    let gather_state = GatherSpotsTracker::with_config(&config).run();
-    let drops_state = DropsTracker::with_config(&config).run();
+    let http_client = util::reqwest_client_from_conf(&config);
+
+    let img_state = ImageTracker::with_config(&config, &http_client).run();
+    let guild_state = GuildTracker::with_client(&http_client).run();
+    let terr_state = TerritoryTracker::with_client(&http_client, &guild_state).run();
+    let lb_state = LeaderboardTracker::with_client(&http_client, &guild_state).run();
+    let gather_state = GatherSpotsTracker::with_client(&http_client).run();
+    let drops_state = DropsTracker::with_client(&http_client).run();
 
     let cors = CorsLayer::new()
         .allow_origin(cors::Any)

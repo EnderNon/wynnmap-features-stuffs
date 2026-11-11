@@ -1,12 +1,12 @@
 use std::{collections::HashSet, sync::Arc, time::Duration};
 
+use reqwest::header;
 use serde::Deserialize;
 use tokio::sync::watch;
 use tracing::{Instrument, error, info_span};
 use wynnmap_types::gather::{GatherSpot, GatherSpots, Material};
 
 use crate::{
-    config::Config,
     etag::sha224_etag_json,
     readywatch::ReadyState,
     state::GatherState,
@@ -22,13 +22,11 @@ pub struct GatherSpotsTracker {
 }
 
 impl GatherSpotsTracker {
-    pub fn with_config(config: &Config) -> Self {
-        let client = util::reqwest_client_from_conf(config);
-
+    pub fn with_client(http_client: &reqwest::Client) -> Self {
         let (ready_tx, ready_rx) = watch::channel(ReadyState::Loading);
 
         Self {
-            client,
+            client: http_client.clone(),
 
             ready: ready_tx,
 
@@ -74,6 +72,7 @@ impl GatherSpotsTracker {
             let res = self
                 .client
                 .get("https://api.wynncraft.com/v3/map/gathering-nodes")
+                .header(header::ACCEPT, "application/json")
                 .send()
                 .await?;
 

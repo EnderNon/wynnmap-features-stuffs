@@ -4,13 +4,13 @@ use std::{
     time::Duration,
 };
 
+use reqwest::header;
 use serde::Deserialize;
 use tokio::sync::watch;
 use tracing::{Instrument, error, info_span};
 use wynnmap_types::drops::{DropArea, Item, ItemDrops};
 
 use crate::{
-    config::Config,
     etag::sha224_etag_json,
     readywatch::ReadyState,
     state::DropsState,
@@ -26,13 +26,11 @@ pub struct DropsTracker {
 }
 
 impl DropsTracker {
-    pub fn with_config(config: &Config) -> Self {
-        let client = util::reqwest_client_from_conf(config);
-
+    pub fn with_client(http_client: &reqwest::Client) -> Self {
         let (ready_tx, ready_rx) = watch::channel(ReadyState::Loading);
 
         Self {
-            client,
+            client: http_client.clone(),
             ready: ready_tx,
             state: Arc::new(DropsState {
                 drops: Default::default(),
@@ -76,6 +74,7 @@ impl DropsTracker {
             let res = self
                 .client
                 .get("https://api.wynncraft.com/v3/item/database?fullResult")
+                .header(header::ACCEPT, "application/json")
                 .send()
                 .await?;
 

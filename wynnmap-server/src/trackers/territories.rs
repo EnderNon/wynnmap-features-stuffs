@@ -8,6 +8,7 @@ use std::{
 use axum::response::sse::Event;
 use jiff::Timestamp;
 use opentelemetry::{global, metrics::Histogram};
+use reqwest::header;
 use serde::Deserialize;
 use tokio::sync::{broadcast, watch};
 use tracing::{Instrument, error, info_span};
@@ -22,7 +23,6 @@ use wynnmap_types::{
 
 use crate::{
     AnyError,
-    config::Config,
     etag::sha224_etag_json,
     readywatch::ReadyState,
     state::{GuildState, TerritoryState},
@@ -45,9 +45,7 @@ pub struct TerritoryTracker {
 }
 
 impl TerritoryTracker {
-    pub fn with_config(config: &Config, guild_state: &Arc<GuildState>) -> Self {
-        let client = util::reqwest_client_from_conf(config);
-
+    pub fn with_client(http_client: &reqwest::Client, guild_state: &Arc<GuildState>) -> Self {
         let (ready_tx, ready_rx) = watch::channel(ReadyState::Waiting);
 
         let (bc_events, _) = broadcast::channel(100);
@@ -66,7 +64,7 @@ impl TerritoryTracker {
         }
 
         Self {
-            client,
+            client: http_client.clone(),
             guilds_state: guild_state.clone(),
 
             ready: ready_tx,
@@ -157,6 +155,7 @@ impl TerritoryTracker {
             let res = self
                 .client
                 .get("https://api.wynncraft.com/v3/guild/list/territory")
+                .header(header::ACCEPT, "application/json")
                 .send()
                 .await?;
 

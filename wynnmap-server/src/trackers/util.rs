@@ -1,4 +1,4 @@
-use std::{fmt::Debug, time::Duration};
+use std::fmt::Debug;
 
 use axum::http::HeaderValue;
 use jiff::Timestamp;
@@ -6,32 +6,12 @@ use reqwest::header::AsHeaderName;
 use serde::de::DeserializeOwned;
 use tracing::error;
 
-use crate::config::Config;
-
 #[derive(Debug, thiserror::Error)]
 pub enum RequestError {
     #[error(transparent)]
     Request(#[from] reqwest::Error),
     #[error(transparent)]
     Json(#[from] serde_json::Error),
-}
-
-pub fn user_agent_from_conf(config: &Config) -> String {
-    format!(
-        "{}/{} ({})",
-        env!("CARGO_PKG_NAME"),
-        env!("CARGO_PKG_VERSION"),
-        config.client.ua_contact
-    )
-}
-
-pub fn reqwest_client_from_conf(config: &Config) -> reqwest::Client {
-    reqwest::Client::builder()
-        .user_agent(user_agent_from_conf(config))
-        .connect_timeout(Duration::from_secs(10))
-        .read_timeout(Duration::from_secs(10))
-        .build()
-        .unwrap()
 }
 
 pub fn parse_header_datetime(header: Option<&HeaderValue>) -> Option<Timestamp> {
