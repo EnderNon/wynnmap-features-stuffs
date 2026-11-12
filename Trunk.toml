@@ -23,6 +23,10 @@ command_arguments = [
 stage = "pre_build"
 command = "./write-version.sh"
 
+[[hooks]]
+stage = "post_build"
+command = "./precompress.sh"
+
 [[proxy]]
 backend = "https://wynnmap.zatzou.com/api/"
 # backend = "http://localhost:8081/api/"

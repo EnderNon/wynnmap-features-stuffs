@@ -59,9 +59,10 @@ async fn main() {
 
     let index_svc = ServiceBuilder::new()
         .layer(middleware::from_fn(file_cache::file_cache_control))
-        .service(ServeFile::new(
-            PathBuf::from(config.server.fe_dir.as_ref()).join("index.html"),
-        ));
+        .service(
+            ServeFile::new(PathBuf::from(config.server.fe_dir.as_ref()).join("index.html"))
+                .precompressed_br(),
+        );
 
     let app = Router::new()
         .nest_service(
@@ -91,7 +92,11 @@ async fn main() {
         .fallback_service(
             ServiceBuilder::new()
                 .layer(middleware::from_fn(file_cache::file_cache_control))
-                .service(ServeDir::new(config.server.fe_dir.as_ref()).not_found_service(index_svc)),
+                .service(
+                    ServeDir::new(config.server.fe_dir.as_ref())
+                        .not_found_service(index_svc)
+                        .precompressed_br(),
+                ),
         )
         .layer(
             ServiceBuilder::new()
