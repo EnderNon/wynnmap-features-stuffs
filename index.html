@@ -19,8 +19,7 @@
 
     <link data-trunk rel="copy-file" href="./resources/robots.txt">
 
-    <link data-trunk rel="rust" data-wasm-opt="z"
-        data-wasm-opt-params="--enable-bulk-memory --enable-nontrapping-float-to-int" />
+    <link data-trunk rel="rust" data-wasm-opt="z" data-wasm-opt-params="--strip-debug" />
 
     <link rel="preload" href="/api/v1/images/maps.json" as="fetch" type="application/json" crossorigin>
 </head>
