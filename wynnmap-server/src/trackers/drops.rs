@@ -128,7 +128,9 @@ impl From<WynnItem> for Item {
 
         // process drops, this also removes duplicates thanks to the BTreeSet
         for drop in value.dropped_by.unwrap_or_default() {
-            let entry: &mut BTreeSet<DropArea> = dropped_by.entry(drop.name).or_default();
+            // trim the name since some contain extra spaces
+            let name = Arc::from(drop.name.trim());
+            let entry: &mut BTreeSet<DropArea> = dropped_by.entry(name).or_default();
 
             entry.extend(drop.coords.into_iter().map(Into::into));
         }
@@ -143,7 +145,7 @@ impl From<WynnItem> for Item {
 
 #[derive(Deserialize)]
 struct WynnDrop {
-    name: Arc<str>,
+    name: String,
     coords: WynnCoords,
 }
 
