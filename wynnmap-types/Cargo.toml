@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-crc32fast = "1"
-jiff = { version = "0.2", features = ["serde"] }
-serde = { version = "1", features = ["derive", "rc"] }
-uuid = { version = "1", features = ["serde"] }
+crc32fast = { workspace = true }
+serde = { workspace = true }
+uuid = { workspace = true }
+jiff = { workspace = true }

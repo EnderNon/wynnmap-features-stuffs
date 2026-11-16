@@ -3,7 +3,9 @@ use std::{collections::BTreeMap, sync::Arc};
 use codee::string::FromToStringCodec;
 use gloo_net::http::Request;
 use leptos::{prelude::*, task::spawn_local};
-use leptos_use::{UseEventSourceOptions, UseEventSourceReturn, use_event_source_with_options};
+use leptos_use_event_source::{
+    UseEventSourceOptions, UseEventSourceReturn, use_event_source_with_options,
+};
 use serde::de::DeserializeOwned;
 use thiserror::Error;
 use wynnmap_types::terr::{MapState, TerrState, TerrTimestamps};

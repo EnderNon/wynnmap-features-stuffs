@@ -1,7 +1,7 @@
 use std::{collections::BTreeMap, fmt::Write, sync::Arc};
 
 use leptos::prelude::*;
-use leptos_use::{UseWindowSizeReturn, use_window_size};
+use leptos_use_window_size::{UseWindowSizeReturn, use_window_size};
 use wynnmap_types::gather::{GatherSpots, MatData, Material};
 
 use crate::{
