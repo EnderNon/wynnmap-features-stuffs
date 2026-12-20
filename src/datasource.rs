@@ -69,37 +69,36 @@ pub fn sse_terr_updates(
         );
 
     Effect::new(move || {
-        if let Some(event) = message.get() {
-            let id = event.last_event_id.parse::<i64>().unwrap();
-            let cur = last_updated.read_untracked().seq;
-            let mut bad_epoch = false;
+        let Some(event) = message.get() else { return };
+        let id = event.last_event_id.parse::<i64>().unwrap();
+        let cur = last_updated.read_untracked().seq;
+        let mut bad_epoch = false;
 
-            match event.event_type.as_str() {
-                "terr" => {
-                    let terrdata: BTreeMap<Arc<str>, TerrState> =
-                        serde_json::from_str(&event.data).unwrap();
+        match event.event_type.as_str() {
+            "terr" => {
+                let terrdata: BTreeMap<Arc<str>, TerrState> =
+                    serde_json::from_str(&event.data).unwrap();
 
-                    state.update(|state| {
-                        for (name, data) in terrdata {
-                            state.insert(name, data);
-                        }
-                    });
+                state.update(|state| {
+                    for (name, data) in terrdata {
+                        state.insert(name, data);
+                    }
+                });
 
-                    last_updated.update(|lu| lu.seq += 1);
-                }
-                "ts" => {
-                    let ts: TerrTimestamps = serde_json::from_str(&event.data).unwrap();
-
-                    bad_epoch = last_updated.read_untracked().epoch != ts.epoch;
-
-                    last_updated.set(ts);
-                }
-                _ => {}
+                last_updated.update(|lu| lu.seq += 1);
             }
+            "ts" => {
+                let ts: TerrTimestamps = serde_json::from_str(&event.data).unwrap();
 
-            if (cur != id && cur + 1 != id) || bad_epoch {
-                spawn_local(load_owners());
+                bad_epoch = last_updated.read_untracked().epoch != ts.epoch;
+
+                last_updated.set(ts);
             }
+            _ => {}
+        }
+
+        if (cur != id && cur + 1 != id) || bad_epoch {
+            spawn_local(load_owners());
         }
     });
 }
